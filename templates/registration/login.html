@@ -1,0 +1,15 @@
+<div style="max-width: 400px; margin: 100px auto; padding: 20px; border: 1px solid #ccc; font-family: sans-serif;">
+    <h2 style="text-align: center; color: #1a237e;">ASM WEB TECH - Login</h2>
+    <form method="post">
+        {% csrf_token %}
+        <div style="margin-bottom: 15px;">
+            <label>Employee ID / Username:</label><br>
+            <input type="text" name="username" style="width: 100%; padding: 8px;">
+        </div>
+        <div style="margin-bottom: 15px;">
+            <label>Password:</label><br>
+            <input type="password" name="password" style="width: 100%; padding: 8px;">
+        </div>
+        <button type="submit" style="width: 100%; padding: 10px; background: #1a237e; color: white; border: none;">Login</button>
+    </form>
+</div>

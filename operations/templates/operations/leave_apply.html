@@ -1,0 +1,34 @@
+{% extends "bash.html" %}
+
+{% block content %}
+<div class="card" style="max-width: 600px; margin: 20px auto; padding: 20px; box-shadow: 0 4px 8px rgba(0,0,0,0.1);">
+    <h2 style="color: #1a237e;">Apply for Leave</h2>
+    <hr>
+    <form method="post" action="{% url 'apply_leave' %}">
+        {% csrf_token %}
+        <div style="margin-bottom: 15px;">
+            <label>Leave Type:</label>
+            <select name="type" class="form-control" required style="width: 100%; padding: 8px;">
+                <option value="Casual">Casual Leave</option>
+                <option value="Sick">Sick Leave</option>
+                <option value="Earned">Earned Leave</option>
+            </select>
+        </div>
+        <div style="display: flex; gap: 10px; margin-bottom: 15px;">
+            <div style="flex: 1;">
+                <label>Start Date:</label>
+                <input type="date" name="start" class="form-control" required style="width: 100%; padding: 8px;">
+            </div>
+            <div style="flex: 1;">
+                <label>End Date:</label>
+                <input type="date" name="end" class="form-control" required style="width: 100%; padding: 8px;">
+            </div>
+        </div>
+        <div style="margin-bottom: 15px;">
+            <label>Reason:</label>
+            <textarea name="reason" rows="4" style="width: 100%; padding: 8px;" required></textarea>
+        </div>
+        <button type="submit" style="background: #1a237e; color: white; border: none; padding: 10px 20px; cursor: pointer; border-radius: 4px;">Submit Application</button>
+    </form>
+</div>
+{% endblock %}

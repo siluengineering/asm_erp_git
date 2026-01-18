@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ASM ERP</title>
+    <style>
+        :root { --sidebar-width: 260px; --asm-blue: #1a237e; --asm-hover: #283593; }
+        body { display: flex; margin: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f4f7f6; }
+        
+        /* Sidebar Styling */
+        .sidebar { 
+            width: var(--sidebar-width); 
+            height: 100vh; 
+            background: var(--asm-blue); 
+            color: white; 
+            position: fixed;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 2px 0 5px rgba(0,0,0,0.1);
+            z-index: 1000;
+        }
+
+        .company-header { 
+            padding: 20px; 
+            background: rgba(0,0,0,0.2); 
+            text-align: center; 
+            font-size: 1.5em; 
+            font-weight: bold;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .menu-container { flex-grow: 1; overflow-y: auto; }
+
+        .parent-toggle {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            cursor: pointer;
+            transition: background 0.3s;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+        .parent-toggle:hover { background: var(--asm-hover); }
+        .parent-toggle img { width: 24px; height: 24px; margin-right: 15px; }
+
+        /* Sub-menu logic */
+        .sub-menu { 
+            background: #0d1242; 
+            display: none; 
+        }
+
+        .sub-menu a { 
+            display: block; 
+            padding: 12px 12px 12px 55px; 
+            color: #bdc3c7; 
+            text-decoration: none; 
+            font-size: 0.9em;
+            transition: all 0.2s;
+            border-bottom: 1px solid rgba(255,255,255,0.03);
+        }
+
+        .sub-menu a:hover { color: white; background: #1c256a; }
+
+        /* ACTIVE state: High-contrast highlight for the SM/MD user */
+        .sub-menu a.active {
+            background: #bad9e8 !important; 
+            color: #1a237e !important; 
+            font-weight: bold;
+            border-left: 5px solid #f1c40f; /* Yellow accent line for better visibility */
+        }
+
+        .main-content { margin-left: var(--sidebar-width); padding: 30px; width: 100%; min-height: 100vh; }
+        .sidebar-footer { padding: 15px; border-top: 1px solid rgba(255,255,255,0.1); background: rgba(0,0,0,0.1); }
+        
+        .logout-btn {
+            background: #e74c3c; color: white; border: none; 
+            width: 100%; padding: 10px; cursor: pointer; border-radius: 4px;
+            font-weight: bold;
+        }
+        .logout-btn:hover { background: #c0392b; }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <div class="company-header">ASM ERP</div>
+        
+        <div class="menu-container">
+            {% for parent in links %}
+                {% if not parent.parent %} 
+                    <div class="menu-group">
+                        <div class="parent-toggle" onclick="toggleSubmenu('submenu-{{ parent.id }}')">
+                            {% if parent.icon_image_name %}
+                                <img src="/static/images/icons/{{ parent.icon_image_name }}" alt="icon">
+                            {% endif %}
+                            <span>{{ parent.title }}</span>
+                            <span style="margin-left: auto; font-size: 0.8em;">▼</span>
+                        </div>
+
+                        <div id="submenu-{{ parent.id }}" class="sub-menu">
+                            {% for child in links %}
+                                {% if child.parent_id == parent.id %}
+                                    <a href="{% url child.url_name %}" 
+                                       class="{% if request.resolver_match.url_name == child.url_name %}active{% endif %}">
+                                        {{ child.title }}
+                                    </a>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                    </div>
+                {% endif %}
+            {% endfor %}
+        </div>
+
+        <div class="sidebar-footer">
+            <div style="font-size: 0.8em; margin-bottom: 10px; color: #bdc3c7; text-align: center;">
+                Role: <strong>{{ request.user.role.name }}</strong>
+            </div>
+            <form action="{% url 'logout' %}" method="post">
+                {% csrf_token %}
+                <button type="submit" class="logout-btn">
+                    Logout ({{ user.username }})
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div class="main-content">
+        {% block content %}
+            <h2>Dashboard</h2>
+            <p>Welcome, {{ user.first_name }}. Select a module from the left to begin.</p>
+        {% endblock %}
+    </div>
+
+    <script>
+        function toggleSubmenu(id) {
+            const target = document.getElementById(id);
+            // Toggle display
+            if (target.style.display === 'block') {
+                target.style.display = 'none';
+            } else {
+                // Close other submenus for an accordion effect
+                document.querySelectorAll('.sub-menu').forEach(menu => {
+                    menu.style.display = 'none';
+                });
+                target.style.display = 'block';
+            }
+        }
+
+        // Keep the menu expanded after page refresh
+        document.addEventListener("DOMContentLoaded", function() {
+            const activeLink = document.querySelector('.sub-menu a.active');
+            if (activeLink) {
+                activeLink.closest('.sub-menu').style.display = 'block';
+            }
+        });
+    </script>
+</body>
+</html>

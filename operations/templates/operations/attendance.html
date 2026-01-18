@@ -1,0 +1,34 @@
+{% extends "bash.html" %}
+
+{% block content %}
+<div class="card">
+    <h3>Attendance Records: {{ month_name }} {{ year }}</h3>
+    <table border="1" style="width:100%; border-collapse: collapse; text-align: center;">
+        <thead style="background-color: #f2f2f2;">
+            <tr>
+                <th>Date</th>
+                <th>Day</th>
+                <th>Check In</th>
+                <th>Check Out</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for date in days %}
+            <tr>
+                <td>{{ date|date:"d M Y" }}</td>
+                <td>{{ date|date:"l" }}</td>
+                
+                {% with record=attendance_dict|dict_get:date %}
+                    <td>{{ record.check_in|default:"--" }}</td>
+                    <td>{{ record.check_out|default:"--" }}</td>
+                    <td style="color: {% if record.status == 'Present' %}green{% else %}red{% endif %};">
+                        {{ record.status|default:"Absent" }}
+                    </td>
+                {% endwith %}
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends "bash.html" %}
+
+{% block content %}
+<h3>Pending Recommendations</h3>
+<p>The following requests require your recommendation before moving to final approval.</p>
+
+<table border="1" style="width:100%; border-collapse: collapse; margin-top: 20px;">
+    <thead style="background: #f4f4f4;">
+        <tr>
+            <th>Employee ID</th>
+            <th>Type</th>
+            <th>Dates</th>
+            <th>Reason</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for leave in leaves %}
+        <tr>
+            <td>{{ leave.employee.employee_id }}</td>
+            <td>{{ leave.leave_type }}</td>
+            <td>{{ leave.start_date }} to {{ leave.end_date }}</td>
+            <td>{{ leave.reason }}</td>
+            <td>
+                <form method="post" action="{% url 'process_recommendation' leave.id %}">
+                    {% csrf_token %}
+                    <button name="action" value="recommend" style="color: green;">Recommend</button>
+                    <button name="action" value="reject" style="color: red;">Reject</button>
+                </form>
+            </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5">No pending recommendations.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}
